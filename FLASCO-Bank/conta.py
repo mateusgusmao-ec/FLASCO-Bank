@@ -41,7 +41,7 @@ class ContaCorrente(Conta):
             return True
         return False
 
-class ContaPoupança(Conta):
+class ContaPoupanca(Conta):
     @property
     def tipo(self):
         return "poupança"
