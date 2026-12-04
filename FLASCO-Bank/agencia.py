@@ -30,69 +30,7 @@ class Agencia:
 
         novo_cliente = Cliente(nome, cpf_limpo, data_nascimento)
         self.clientes.append(novo_cliente)
-import json
-from cliente import Cliente
-from conta import ContaCorrente, ContaPoupanca
 
-
-class Agencia:
-    def __init__(self, numero="0001", nome="Agência Central FLASCO-Bank"):
-        self.numero = str(numero)
-        self.nome = nome
-        self.clientes = []
-        self.contas = []
-
-    def buscar_cliente(self, cpf):
-        cpf_limpo = Cliente.limpar_cpf(cpf)
-        for cliente in self.clientes:
-            if cliente.cpf == cpf_limpo:
-                return cliente
-        return None
-
-    def cadastrar_cliente(self, nome, cpf, data_nascimento):
-        if not Cliente.validar_cpf(cpf):
-            return False, "CPF inválido!"
-
-        if self.buscar_cliente(cpf) is not None:
-            return False, "CPF já cadastrado!"
-
-        novo_cliente = Cliente(nome, cpf, data_nascimento)
-        self.clientes.append(novo_cliente)
-        return True, f"Cliente {novo_cliente.nome} cadastrado com sucesso!"
-
-    def buscar_conta(self, numero):
-        num_str = str(numero)
-        for conta in self.contas:
-            if conta.numero == num_str:
-                return conta
-        return None
-
-    def buscar_contas_por_cpf(self, cpf):
-        cliente = self.buscar_cliente(cpf)
-        if cliente:
-            return cliente.contas
-        return []
-
-    def cadastrar_conta(self, numero, cpf_cliente, tipo, saldo_inicial=0.0):
-        if self.buscar_conta(numero) is not None:
-            return False, "Já existe uma conta com este número."
-
-        cliente = self.buscar_cliente(cpf_cliente)
-        if cliente is None:
-            return False, "Cliente não encontrado para o CPF informado."
-
-        tipo_normalizado = tipo.lower().strip()
-        saldo_valido = max(0.0, float(saldo_inicial))
-
-        if tipo_normalizado == "corrente":
-            nova_conta = ContaCorrente(numero, cliente, saldo_valido)
-        elif tipo_normalizado == "poupanca":
-            nova_conta = ContaPoupanca(numero, cliente, saldo_valido)
-        else:
-            return False, "Tipo inválido! Escolha apenas Corrente ou Poupança."
-
-        self.contas.append(nova_conta)
-            return cls()
         return True, f"Cliente {novo_cliente.nome} cadastrado com sucesso!"
 
     def buscar_conta(self, numero):
