@@ -1,9 +1,11 @@
+
 import json
 from cliente import Cliente
 from conta import ContaCorrente, ContaPoupanca
 
 
 class Agencia:
+
     def __init__(self, numero="0001", nome="Agência Central FLASCO-Bank"):
         self.numero = str(numero)
         self.nome = nome
@@ -95,51 +97,113 @@ class Agencia:
             with open(caminho, "r", encoding="utf-8") as arquivo:
                 dados = json.load(arquivo)
 
-            info_agencia = dados.get("agencia", {})
+            # FORMATO ORIGINAL: LISTA DE AGÊNCIAS
+            if isinstance(dados, list):
 
-            if not isinstance(info_agencia, dict):
-                return cls()
+                if not dados:
+                    return cls()
 
-            agencia = cls(
-                numero=info_agencia.get("numero", "0001"),
-                nome=info_agencia.get(
-                    "nome", "Agência Central FLASCO-Bank"
+                info_agencia = dados[0]
+
+                agencia = cls(
+                    numero=info_agencia.get("numero", "0001"),
+                    nome=info_agencia.get(
+                        "nome", "Agência Central FLASCO-Bank"
+                    )
                 )
-            )
 
-            lista_clientes = dados.get("clientes", [])
+                for dados_agencia in dados:
+                    for c_dict in dados_agencia.get("clientes", []):
 
-            if isinstance(lista_clientes, list):
-                for c_dict in lista_clientes:
+                        cpf = Cliente.limpar_cpf(c_dict["cpf"])
+
+                        if agencia.buscar_cliente(cpf) is not None:
+                            continue
+
+                        cliente = Cliente(
+                            c_dict["nome"],
+                            cpf,
+                            c_dict.get("data_nascimento", "Não informado")
+                        )
+
+                        agencia.clientes.append(cliente)
+
+                        for ct_dict in c_dict.get("contas", []):
+
+                            tipo = ct_dict["tipo"].lower()
+
+                            if tipo in ("contacorrente", "corrente"):
+                                conta = ContaCorrente(
+                                    ct_dict["numero"],
+                                    cliente,
+                                    ct_dict["saldo"]
+                                )
+
+                            elif tipo in ("contapoupanca", "poupanca"):
+                                conta = ContaPoupanca(
+                                    ct_dict["numero"],
+                                    cliente,
+                                    ct_dict["saldo"]
+                                )
+
+                            else:
+                                continue
+
+                            agencia.contas.append(conta)
+                            cliente.adicionar_conta(conta)
+
+                return agencia
+
+           
+            elif isinstance(dados, dict):
+
+                info_agencia = dados.get("agencia", {})
+
+                agencia = cls(
+                    numero=info_agencia.get("numero", "0001"),
+                    nome=info_agencia.get(
+                        "nome", "Agência Central FLASCO-Bank"
+                    )
+                )
+
+                for c_dict in dados.get("clientes", []):
                     cliente = Cliente.from_dict(c_dict)
                     agencia.clientes.append(cliente)
 
-            lista_contas = dados.get("contas", [])
+                for ct_dict in dados.get("contas", []):
 
-            if isinstance(lista_contas, list):
-                for ct_dict in lista_contas:
-                    cliente = agencia.buscar_cliente(ct_dict["cpf_cliente"])
+                    cliente = agencia.buscar_cliente(
+                        ct_dict["cpf_cliente"]
+                    )
 
-                    if cliente:
-                        tipo = ct_dict["tipo"]
+                    if cliente is None:
+                        continue
 
-                        if tipo == "corrente":
-                            conta = ContaCorrente(
-                                ct_dict["numero"], cliente, ct_dict["saldo"]
-                            )
+                    tipo = ct_dict["tipo"]
 
-                        elif tipo == "poupanca":
-                            conta = ContaPoupanca(
-                                ct_dict["numero"], cliente, ct_dict["saldo"]
-                            )
+                    if tipo == "corrente":
+                        conta = ContaCorrente(
+                            ct_dict["numero"],
+                            cliente,
+                            ct_dict["saldo"]
+                        )
 
-                        else:
-                            continue
+                    elif tipo == "poupanca":
+                        conta = ContaPoupanca(
+                            ct_dict["numero"],
+                            cliente,
+                            ct_dict["saldo"]
+                        )
 
-                        agencia.contas.append(conta)
-                        cliente.adicionar_conta(conta)
+                    else:
+                        continue
 
-            return agencia
+                    agencia.contas.append(conta)
+                    cliente.adicionar_conta(conta)
+
+                return agencia
+
+            return cls()
 
         except (FileNotFoundError, json.JSONDecodeError, KeyError):
             return cls()
