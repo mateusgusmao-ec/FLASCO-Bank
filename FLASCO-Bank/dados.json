@@ -11008,6 +11008,11 @@
             "nome": "mateus gusm",
             "cpf": "06190736599",
             "data_nascimento": "20080408"
+        },
+        {
+            "nome": "vini emanuel",
+            "cpf": "08984856576",
+            "data_nascimento": "14112007"
         }
     ],
     "contas": [
@@ -31511,6 +31516,26 @@
                     "descricao": "Saldo inicial",
                     "valor": 1000.0,
                     "saldo_apos": 1000.0
+                }
+            ]
+        },
+        {
+            "numero": "1999",
+            "cpf_cliente": "08984856576",
+            "tipo": "corrente",
+            "saldo": 300.0,
+            "transacoes": [
+                {
+                    "data": "07/12/2026 17:27:59",
+                    "descricao": "Saldo inicial",
+                    "valor": 1000.0,
+                    "saldo_apos": 1000.0
+                },
+                {
+                    "data": "07/12/2026 17:28:18",
+                    "descricao": "Saque",
+                    "valor": -700.0,
+                    "saldo_apos": 300.0
                 }
             ]
         }
