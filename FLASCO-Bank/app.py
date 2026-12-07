@@ -120,6 +120,41 @@ def extrato():
 
     return render_template("extrato.html", conta=conta)
 
+@app.route("/buscar")
+def buscar():
+    cpf = request.args.get("cpf", "").strip()
+    numero = request.args.get("numero", "").strip()
+    pesquisou = bool(cpf or numero)
+
+    cliente = None
+    contas = []
+    erro = None
+
+    if pesquisou:
+        if cpf:
+            cliente = agencia.buscar_cliente(cpf)
+
+        if cpf and cliente is None:
+            erro = "Nenhum cliente encontrado para este CPF."
+        elif numero:
+            conta = agencia.buscar_conta(numero)
+            if conta is None:
+                erro = "Nenhuma conta encontrada com este número."
+            elif cliente is not None and conta.cliente.cpf != cliente.cpf:
+                erro = "Esta conta não pertence ao CPF informado."
+            else:
+                cliente = conta.cliente
+                contas = [conta]
+        else:
+            contas = cliente.contas
+
+    return render_template(
+        "buscar.html",
+        cpf=cpf, numero=numero, pesquisou=pesquisou,
+        cliente=cliente, contas=contas, erro=erro
+    )
+
+
 @app.route("/excluir_cliente/<cpf>", methods=["POST"])
 def excluir_cliente_web(cpf):
     sucesso, mensagem = agencia.excluir_cliente(cpf)
