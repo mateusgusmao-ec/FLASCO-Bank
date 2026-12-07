@@ -26,7 +26,10 @@
         button:hover { background-color: #15803d; }
         .btn-blue { background-color: #2563eb; }
         .btn-blue:hover { background-color: #1d4ed8; }
-
+        
+        .btn-danger { background-color: #dc2626; width: auto; padding: 6px 12px; }
+        .btn-danger:hover { background-color: #b91c1c; }
+        
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
         th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
         th { background-color: #f8fafc; color: #475569; }
@@ -54,10 +57,10 @@
     <div class="cards-grid">
         <div class="card"><h3>Clientes</h3><p>{{ dados.numero_clientes }}</p></div>
         <div class="card"><h3>Contas</h3><p>{{ dados.numero_contas }}</p></div>
-        <div class="card"><h3>Saldo Total</h3><p>R$ {{ "%.2f"|format(dados.saldo_total) }}</p></div>
-        <div class="card"><h3>Maior Saldo</h3><p>R$ {{ "%.2f"|format(dados.maior_saldo) }}</p></div>
-        <div class="card"><h3>Menor Saldo</h3><p>R$ {{ "%.2f"|format(dados.menor_saldo) }}</p></div>
-        <div class="card"><h3>Saldo Médio</h3><p>R$ {{ "%.2f"|format(dados.saldo_medio) }}</p></div>
+        <div class="card"><h3>Saldo Total</h3><p>{{ dados.saldo_total|moeda }}</p></div>
+        <div class="card"><h3>Maior Saldo</h3><p>{{ dados.maior_saldo|moeda }}</p></div>
+        <div class="card"><h3>Menor Saldo</h3><p>{{ dados.menor_saldo|moeda }}</p></div>
+        <div class="card"><h3>Saldo Médio</h3><p>{{ dados.saldo_medio|moeda }}</p></div>
     </div>
 
     <div class="grid-sections">
@@ -151,6 +154,27 @@
                     {% else %}
                     <tr><td colspan="3">Nenhum cliente cadastrado.</td></tr>
                     {% endfor %}
+                <thead>
+                    <tr><th>CPF</th><th>Nome</th><th>Qtd. Contas</th><th>Ação</th></tr>
+                </thead>
+                <tbody>
+                    {% for cliente in dados.clientes %}
+                    <tr>
+                        <td>{{ cliente.cpf }}</td>
+                        <td>{{ cliente.nome }}</td>
+                        <td>{{ cliente.contas|length }}</td>
+                        <td>
+                            <form action="{{ url_for('excluir_cliente_web', cpf=cliente.cpf) }}" method="POST"
+                                    onsubmit="return confirm('Excluir este cliente e suas contas?');">
+                                <button type="submit" class="btn-danger">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4">Nenhum cliente cadastrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+                
                 </tbody>
             </table>
         </div>
@@ -160,6 +184,8 @@
             <table>
                 <thead>
                     <tr><th>Conta</th><th>Tipo</th><th>Titular</th><th>Saldo</th></tr>
+                <thead>
+                    <tr><th>Conta</th><th>Tipo</th><th>Titular</th><th>Saldo</th><th>Extrato</th></tr>
                 </thead>
                 <tbody>
                     {% for conta in dados.contas %}
@@ -167,7 +193,14 @@
                         <td>{{ conta.numero }}</td>
                         <td>{{ conta.tipo }}</td>
                         <td>{{ conta.cliente.nome }}</td>
-                        <td>R$ {{ "%.2f"|format(conta.saldo) }}</td>
+                        <td>R$ {{ conta.saldo | moeda }}</td>
+                        <td><a href="{{ url_for('extrato', numero=conta.numero) }}">Ver</a></td>
+                        <td>
+                            <form action="{{ url_for('excluir_conta_web', numero=conta.numero) }}" method="POST"
+                                    onsubmit="return confirm('Excluir esta conta?');">
+                                <button type="submit" class="btn-danger">Excluir</button>
+                            </form>
+                        </td>
                     </tr>
                     {% else %}
                     <tr><td colspan="4">Nenhuma conta cadastrada.</td></tr>
@@ -188,7 +221,7 @@
                         <td>{{ conta.numero }}</td>
                         <td>{{ conta.tipo }}</td>
                         <td>{{ conta.cliente.nome }}</td>
-                        <td>R$ {{ "%.2f"|format(conta.saldo) }}</td>
+                        <td>R$ {{ conta.saldo|moeda }}</td>
                     </tr>
                     {% else %}
                     <tr><td colspan="4">Nenhuma conta com saldo positivo.</td></tr>

@@ -73,10 +73,43 @@ class Agencia:
         else:
             return False, "Tipo inválido! Escolha apenas Corrente ou Poupança."
 
+        if saldo_valido > 0:
+            nova_conta._registrar("Saldo inicial", saldo_valido)
+        
         self.contas.append(nova_conta)
         cliente.adicionar_conta(nova_conta)
 
         return True, f"Conta {nova_conta.tipo} {nova_conta.numero} criada com sucesso!"
+
+    def excluir_cliente(self, cpf):
+        cliente = self.buscar_cliente(cpf)
+
+        if cliente is None:
+            return False, "Cliente não encontrado."
+
+        if any(conta.saldo > 0 for conta in cliente.contas):
+            return False, "Não é possível excluir: o cliente ainda tem saldo em conta."
+
+        for conta in list(cliente.contas):
+            self.contas.remove(conta)
+
+        self.clientes.remove(cliente)
+
+        return True, f"Cliente {cliente.nome} excluído com sucesso!"
+
+    def excluir_conta(self, numero):
+        conta = self.buscar_conta(numero)
+
+        if conta is None:
+            return False, "Conta não encontrada."
+
+        if conta.saldo > 0:
+            return False, "Não é possível excluir: a conta ainda tem saldo."
+
+        self.contas.remove(conta)
+        conta.cliente.contas.remove(conta)
+
+        return True, f"Conta {conta.numero} excluída com sucesso!"
 
     def salvar_json(self, caminho="dados.json"):
         estrutura = {
@@ -185,14 +218,16 @@ class Agencia:
                         conta = ContaCorrente(
                             ct_dict["numero"],
                             cliente,
-                            ct_dict["saldo"]
+                            ct_dict["saldo"],
+                            ct_dict.get("transacoes", [])
                         )
 
                     elif tipo == "poupanca":
                         conta = ContaPoupanca(
                             ct_dict["numero"],
                             cliente,
-                            ct_dict["saldo"]
+                            ct_dict["saldo"],
+                            ct_dict.get("transacoes", [])
                         )
 
                     else:

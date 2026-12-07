@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Extrato - Conta {{ conta.numero }}</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; padding: 20px; color: #333; }
+        .box { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; color: #475569; }
+        .entrada { color: #166534; font-weight: bold; }
+        .saida { color: #991b1b; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>Extrato da conta {{ conta.numero }} ({{ conta.tipo }})</h2>
+    <p>Titular: {{ conta.cliente.nome }} | Saldo atual: <strong>{{ conta.saldo|moeda }}</strong></p>
+
+    <table>
+        <thead>
+            <tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Saldo após</th></tr>
+        </thead>
+        <tbody>
+            {% for t in conta.transacoes %}
+            <tr>
+                <td>{{ t.data }}</td>
+                <td>{{ t.descricao }}</td>
+                <td class="{{ 'entrada' if t.valor > 0 else 'saida' }}">{{ t.valor|moeda }}</td>
+                <td>{{ t.saldo_apos|moeda }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">Nenhuma movimentação.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ url_for('dashboard') }}">← Voltar</a></p>
+</div>
+</body>
+</html>

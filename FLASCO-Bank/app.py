@@ -4,6 +4,14 @@ from agencia import Agencia
 from analise import AnaliseFinanceira
 
 app = Flask(__name__)
+
+def formatar_moeda(valor):
+    sinal = "-" if valor < 0 else ""
+    texto = f"{abs(valor):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{sinal}R$ {texto}"
+
+app.jinja_env.filters["moeda"] = formatar_moeda
+
 app.secret_key = "flasco_bank_etapa5_poo"
 
 agencia = Agencia.carregar_json("dados.json")
@@ -50,6 +58,14 @@ def cadastrar_conta_web():
     flash(mensagem, "sucesso" if sucesso else "erro")
     return redirect(url_for("dashboard"))
 
+@app.route("/excluir_conta/<numero>", methods=["POST"])
+def excluir_conta_web(numero):
+    sucesso, mensagem = agencia.excluir_conta(numero)
+    if sucesso:
+        agencia.salvar_json("dados.json")
+    flash(mensagem, "sucesso" if sucesso else "erro")
+    return redirect(url_for("dashboard"))
+
 
 @app.route("/transacao", methods=["POST"])
 def realizar_transacao_web():
@@ -70,13 +86,13 @@ def realizar_transacao_web():
 
     if operacao == "depositar":
         if conta_origem.depositar(valor):
-            flash(f"Depósito de R$ {valor:.2f} realizado na conta {conta_origem.numero}.", "sucesso")
+            flash(f"Depósito de R$ {formatar_moeda(valor)} realizado na conta {conta_origem.numero}.", "sucesso")
         else:
             flash("Valor de depósito inválido.", "erro")
 
     elif operacao == "sacar":
         if conta_origem.sacar(valor):
-            flash(f"Saque de R$ {valor:.2f} realizado na conta {conta_origem.numero}.", "sucesso")
+            flash(f"Saque de R$ {formatar_moeda(valor)} realizado na conta {conta_origem.numero}.", "sucesso")
         else:
             flash("Saldo insuficiente ou valor inválido.", "erro")
 
@@ -87,10 +103,29 @@ def realizar_transacao_web():
         elif conta_origem.numero == conta_destino.numero:
             flash("A conta de destino deve ser diferente da origem.", "erro")
         elif conta_origem.transferir(conta_destino, valor):
-            flash(f"Transferência de R$ {valor:.2f} realizada com sucesso.", "sucesso")
+            flash(f"Transferência de R$ {formatar_moeda(valor)} realizada com sucesso.", "sucesso")
         else:
             flash("Saldo insuficiente para transferência.", "erro")
 
+    return redirect(url_for("dashboard"))
+
+@app.route("/extrato")
+def extrato():
+    numero = request.args.get("numero")
+    conta = agencia.buscar_conta(numero)
+
+    if conta is None:
+        flash("Conta não encontrada.", "erro")
+        return redirect(url_for("dashboard"))
+
+    return render_template("extrato.html", conta=conta)
+
+@app.route("/excluir_cliente/<cpf>", methods=["POST"])
+def excluir_cliente_web(cpf):
+    sucesso, mensagem = agencia.excluir_cliente(cpf)
+    if sucesso:
+        agencia.salvar_json("dados.json")
+    flash(mensagem, "sucesso" if sucesso else "erro")
     return redirect(url_for("dashboard"))
 
 
